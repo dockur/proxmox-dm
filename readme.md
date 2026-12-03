@@ -36,11 +36,19 @@ services:
     environment:
       TZ: "UTC"
       PASSWORD: "root"
+      SSH_ENABLE: "${SSH_ENABLE:-N}"
     ports:
       - 8443:8443
+      - "${SSH_PORT:-2224}:22"
     volumes:
       - ./config:/etc/proxmox-datacenter-manager
       - ./data:/var/lib/proxmox-datacenter-manager
+      - type: bind
+        source: "${SSH_AUTHORIZED_KEY:-/dev/null}"
+        target: /run/ssh-imports/authorized_keys.in
+        read_only: true
+        bind:
+          create_host_path: false
     restart: always
     privileged: true
     stop_grace_period: 2m
@@ -51,6 +59,10 @@ services:
 ```bash
 docker run -it --rm --name pdm --hostname pdm --privileged -e "PASSWORD=root" -p 8443:8443 -v "${PWD:-.}/config:/etc/proxmox-datacenter-manager" -v "${PWD:-.}/data:/var/lib/proxmox-datacenter-manager" --stop-timeout 120 docker.io/dockurr/proxmox-dm
 ```
+
+> [!TIP]
+> To enable SSH with the CLI, add `-e SSH_ENABLE=Y -p 2224:22` and mount your public key, for example:
+> `-v "$HOME/.ssh/id_ed25519.pub:/run/ssh-imports/authorized_keys.in:ro"`.
 
 ##### GitHub Codespaces:
 
@@ -73,6 +85,36 @@ docker run -it --rm --name pdm --hostname pdm --privileged -e "PASSWORD=root" -p
   - Login using the username `root` and the password you specified in the `PASSWORD` environment variable.
   
   Enjoy your time with your brand new Proxmox Datacenter Manager, and don't forget to star this repo!
+
+### How do I enable SSH access?
+
+  Add these to `.env`:
+
+  ```ini
+  SSH_ENABLE=Y
+  SSH_AUTHORIZED_KEY=$HOME/.ssh/id_ed25519.pub
+  ```
+
+  Then start:
+
+  ```bash
+  docker compose up -d
+  ```
+
+  Compose reads `.env` automatically. The compose snippet above already includes the SSH mount; if you copied an older snippet, add it from `compose.yml`.
+
+  - `SSH_PORT` changes only the published host port (default `2224`); `sshd` listens on `22` inside the container.
+  - `SSH_AUTHORIZED_KEY` is the host path to the public key or `authorized_keys` file `sshd` trusts.
+  - The key is mounted read-only under `/run/ssh-imports` (`0700 root:root`) and merged into `/root/.ssh/authorized_keys`; existing keys are preserved and the mounted source is never modified.
+  - SSH is key-only; password authentication is disabled.
+  - `SSH_ENABLE=N` (default) keeps `sshd` disabled.
+  - SSH host keys are generated on first start. Recreating the container changes them, so update `known_hosts` or persist `/etc/ssh` if you need stable keys.
+
+  Ansible:
+
+  ```ini
+  pdm ansible_host=127.0.0.1 ansible_port=2224 ansible_user=root ansible_ssh_private_key_file=~/.ssh/id_ed25519
+  ```
 
 ### How do I change the location of the configuration data?
 
