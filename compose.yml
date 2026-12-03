@@ -9,7 +9,7 @@ services:
       SSH_ENABLE: "${SSH_ENABLE:-N}"
     ports:
       - 8443:8443
-      - "${SSH_PORT:-2224}:22"
+      - "${PDM_SSH_PORT:-2224}:22"
     volumes:
       - ./config:/etc/proxmox-datacenter-manager
       - ./data:/var/lib/proxmox-datacenter-manager
