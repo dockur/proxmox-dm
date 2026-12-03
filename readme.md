@@ -35,7 +35,7 @@ services:
     image: dockurr/proxmox-dm
     environment:
       TZ: "UTC"
-      PASSWORD: "root"
+      PASSWORD: "${PDM_PASSWORD:-root}"
     ports:
       - 8443:8443
     volumes:
@@ -49,7 +49,7 @@ services:
 ##### Docker CLI:
 
 ```bash
-docker run -it --rm --name pdm --hostname pdm --privileged -e "PASSWORD=root" -p 8443:8443 -v "${PWD:-.}/config:/etc/proxmox-datacenter-manager" -v "${PWD:-.}/data:/var/lib/proxmox-datacenter-manager" --stop-timeout 120 docker.io/dockurr/proxmox-dm
+docker run -it --rm --name pdm --hostname pdm --privileged -e "PASSWORD=${PDM_PASSWORD:-root}" -p 8443:8443 -v "${PWD:-.}/config:/etc/proxmox-datacenter-manager" -v "${PWD:-.}/data:/var/lib/proxmox-datacenter-manager" --stop-timeout 120 docker.io/dockurr/proxmox-dm
 ```
 
 ##### GitHub Codespaces:
@@ -70,7 +70,7 @@ docker run -it --rm --name pdm --hostname pdm --privileged -e "PASSWORD=root" -p
   
   - Start the container and connect to [port 8443](http://127.0.0.1:8443/) using your web browser.
 
-  - Login using the username `root` and the password you specified in the `PASSWORD` environment variable.
+  - Login using the username `root` and the password you set in `PDM_PASSWORD` (defaults to `root`).
   
   Enjoy your time with your brand new Proxmox Datacenter Manager, and don't forget to star this repo!
 

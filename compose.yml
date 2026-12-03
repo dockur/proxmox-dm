@@ -5,7 +5,7 @@ services:
     image: dockurr/proxmox-dm
     environment:
       TZ: "UTC"
-      PASSWORD: "root"
+      PASSWORD: "${PDM_PASSWORD:-root}"
     ports:
       - 8443:8443
     volumes:
