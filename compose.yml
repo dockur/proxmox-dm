@@ -6,11 +6,19 @@ services:
     environment:
       TZ: "UTC"
       PASSWORD: "root"
+      SSH_ENABLE: "${SSH_ENABLE:-N}"
     ports:
       - 8443:8443
+      - "${SSH_PORT:-2224}:22"
     volumes:
       - ./config:/etc/proxmox-datacenter-manager
       - ./data:/var/lib/proxmox-datacenter-manager
+      - type: bind
+        source: "${SSH_AUTHORIZED_KEY:-/dev/null}"
+        target: /run/ssh-imports/authorized_keys.in
+        read_only: true
+        bind:
+          create_host_path: false
     restart: always
     privileged: true
     stop_grace_period: 2m
